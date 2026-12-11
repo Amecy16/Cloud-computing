@@ -53,3 +53,26 @@ docker compose up -d       # opnieuw starten, data is er nog
 docker compose down        # stoppen, data blijft
 docker compose down -v     # stoppen EN data wissen (echt vanaf nul)
 ```
+## Kubernetes gebruiken
+
+Maak eerst lokaal een Secret-bestand op basis van het voorbeeld.
+
+In Windows Opdrachtprompt:
+
+```cmd
+copy k8s\secret.example.yaml k8s\secret.yaml
+```
+In Linux of macOS:
+
+```bash
+cp k8s/secret.example.yaml k8s/secret.yaml
+```
+
+Vul in `k8s/secret.yaml` de waarden voor `POSTGRES_PASSWORD` en `DATABASE_URL` in. Gebruik hetzelfde databasewachtwoord in beide waarden. Deel dit bestand niet en commit het niet; het staat in `.gitignore`.
+
+Pas daarna eerst de Secret en vervolgens de Kubernetes-manifests toe:
+
+```bash
+kubectl apply -f k8s/secret.yaml
+kubectl apply -f k8s/configmap.yaml -f k8s/db-pvc.yaml -f k8s/db-deployment.yaml -f k8s/db-service.yaml -f k8s/deployment.yaml -f k8s/service.yaml -f k8s/whoami-service.yaml
+```

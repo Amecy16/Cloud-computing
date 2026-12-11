@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: whoami-config
+  namespace: default
+data:
+  WHOAMI_NAME: hallo-vanuit-de-configmap

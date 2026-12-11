@@ -28,6 +28,12 @@ spec:
       - image: traefik/whoami
         imagePullPolicy: Always
         name: whoami
+        env:
+          - name: WHOAMI_NAME
+            valueFrom:
+              configMapKeyRef:
+                name: whoami-config
+                key: WHOAMI_NAME
         ports:
         - containerPort: 80
         resources: {}
