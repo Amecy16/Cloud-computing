@@ -55,24 +55,56 @@ docker compose down -v     # stoppen EN data wissen (echt vanaf nul)
 ```
 ## Kubernetes gebruiken
 
+### Vereisten
+- Docker Desktop met Kubernetes aan
+- `kubectl` en `helm` geïnstalleerd
+
+### 1. Traefik installeren (eenmalig)
+Traefik is de Ingress controller. Zonder Traefik doet de Ingress niets. Hij hoort bij de cluster en niet bij de applicatie, dus hij staat niet in `k8s/`.
+
+```bash
+helm repo add traefik https://traefik.github.io/charts
+helm repo update
+helm install traefik traefik/traefik --namespace traefik --create-namespace --wait
+```
+
+Controleer met:
+```bash
+kubectl get pods -n traefik
+kubectl get ingressclass
+```
+
+### 2. Secret aanmaken
 Maak eerst lokaal een Secret-bestand op basis van het voorbeeld.
 
-In Windows Opdrachtprompt:
-
+In Windows PowerShell of Opdrachtprompt:
 ```cmd
 copy k8s\secret.example.yaml k8s\secret.yaml
 ```
 In Linux of macOS:
-
 ```bash
 cp k8s/secret.example.yaml k8s/secret.yaml
 ```
 
 Vul in `k8s/secret.yaml` de waarden voor `POSTGRES_PASSWORD` en `DATABASE_URL` in. Gebruik hetzelfde databasewachtwoord in beide waarden. Deel dit bestand niet en commit het niet; het staat in `.gitignore`.
 
-Pas daarna eerst de Secret en vervolgens de Kubernetes-manifests toe:
-
+### 3. Applicatie starten
 ```bash
-kubectl apply -f k8s/secret.yaml
-kubectl apply -f k8s/configmap.yaml -f k8s/db-pvc.yaml -f k8s/db-deployment.yaml -f k8s/db-service.yaml -f k8s/deployment.yaml -f k8s/service.yaml -f k8s/whoami-service.yaml
+kubectl apply -f k8s/
+kubectl get pods
 ```
+Wacht tot alle Pods `Running` zijn. De applicatie kan de eerste halve minuut herstarten tot de database antwoordt.
+
+### 4. Openen in de browser
+**http://storingen.localhost**
+
+Er is geen port-forward nodig. De hostnaam werkt op poort 80 via Traefik. Gebruik een browser: `curl` herkent `.localhost` niet altijd.
+
+### Opruimen
+```bash
+kubectl delete -f k8s/
+```
+Traefik blijft staan. Wil je die ook weghalen: `helm uninstall traefik -n traefik`.
+
+### Bewijs
+Screenshots staan in de map `bewijs/`.
